@@ -10,10 +10,12 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AudioActivity extends BaseTabActivity {
 
+    private final List<MediaItem> audioList = new ArrayList<>();
     private MediaAdapter adapter;
 
     @Override
@@ -32,9 +34,8 @@ public class AudioActivity extends BaseTabActivity {
 
         RecyclerView rv = findViewById(R.id.rvAudios);
         rv.setLayoutManager(new LinearLayoutManager(this));
-        List<MediaItem> data = MockMediaRepository.getAudioItems();
 
-        adapter = new MediaAdapter(data, MediaAdapter.MODE_AUDIO_LIST, new MediaAdapter.OnMediaInteractionListener() {
+        adapter = new MediaAdapter(audioList, MediaAdapter.MODE_AUDIO_LIST, new MediaAdapter.OnMediaInteractionListener() {
             @Override
             public void onMediaClick(MediaItem item) {
                 openPlayerForMedia(item);
@@ -46,5 +47,15 @@ public class AudioActivity extends BaseTabActivity {
             }
         });
         rv.setAdapter(adapter);
+
+        requestMediaPermissionsAndLoad();
+    }
+
+    @Override
+    protected void onMediaPermissionGranted() {
+        List<MediaItem> loaded = MediaStoreHelper.loadAudios(this);
+        audioList.clear();
+        audioList.addAll(loaded);
+        adapter.notifyDataSetChanged();
     }
 }

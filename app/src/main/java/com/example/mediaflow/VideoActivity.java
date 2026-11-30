@@ -10,10 +10,12 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class VideoActivity extends BaseTabActivity {
 
+    private final List<MediaItem> videoList = new ArrayList<>();
     private MediaAdapter adapter;
 
     @Override
@@ -32,9 +34,8 @@ public class VideoActivity extends BaseTabActivity {
 
         RecyclerView rv = findViewById(R.id.rvVideos);
         rv.setLayoutManager(new GridLayoutManager(this, 2));
-        List<MediaItem> data = MockMediaRepository.getVideoItems();
 
-        adapter = new MediaAdapter(data, MediaAdapter.MODE_VIDEO_GRID, new MediaAdapter.OnMediaInteractionListener() {
+        adapter = new MediaAdapter(videoList, MediaAdapter.MODE_VIDEO_GRID, new MediaAdapter.OnMediaInteractionListener() {
             @Override
             public void onMediaClick(MediaItem item) {
                 openPlayerForMedia(item);
@@ -46,5 +47,15 @@ public class VideoActivity extends BaseTabActivity {
             }
         });
         rv.setAdapter(adapter);
+
+        requestMediaPermissionsAndLoad();
+    }
+
+    @Override
+    protected void onMediaPermissionGranted() {
+        List<MediaItem> loaded = MediaStoreHelper.loadVideos(this);
+        videoList.clear();
+        videoList.addAll(loaded);
+        adapter.notifyDataSetChanged();
     }
 }

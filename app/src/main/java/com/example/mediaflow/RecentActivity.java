@@ -10,10 +10,12 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class RecentActivity extends BaseTabActivity {
 
+    private final List<MediaItem> mediaList = new ArrayList<>();
     private MediaAdapter adapter;
 
     @Override
@@ -32,9 +34,8 @@ public class RecentActivity extends BaseTabActivity {
 
         RecyclerView rv = findViewById(R.id.rvRecents);
         rv.setLayoutManager(new LinearLayoutManager(this));
-        List<MediaItem> data = MockMediaRepository.getRecentItems();
 
-        adapter = new MediaAdapter(data, MediaAdapter.MODE_RECENT, new MediaAdapter.OnMediaInteractionListener() {
+        adapter = new MediaAdapter(mediaList, MediaAdapter.MODE_RECENT, new MediaAdapter.OnMediaInteractionListener() {
             @Override
             public void onMediaClick(MediaItem item) {
                 openPlayerForMedia(item);
@@ -46,5 +47,15 @@ public class RecentActivity extends BaseTabActivity {
             }
         });
         rv.setAdapter(adapter);
+
+        requestMediaPermissionsAndLoad();
+    }
+
+    @Override
+    protected void onMediaPermissionGranted() {
+        List<MediaItem> loaded = MediaStoreHelper.loadRecents(this);
+        mediaList.clear();
+        mediaList.addAll(loaded);
+        adapter.notifyDataSetChanged();
     }
 }
