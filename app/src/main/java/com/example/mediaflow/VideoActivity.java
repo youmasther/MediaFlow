@@ -33,7 +33,7 @@ public class VideoActivity extends BaseTabActivity {
         });
 
         setupTopNavigation(1);
-        setupMiniPlayer();
+        //setupMiniPlayer();
 
         RecyclerView rv = findViewById(R.id.rvVideos);
         rv.setLayoutManager(new GridLayoutManager(this, 2));

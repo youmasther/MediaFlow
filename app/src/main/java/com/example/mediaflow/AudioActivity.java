@@ -35,7 +35,7 @@ public class AudioActivity extends BaseTabActivity {
         });
 
         setupTopNavigation(2);
-        setupMiniPlayer();
+        //setupMiniPlayer();
 
         RecyclerView rv = findViewById(R.id.rvAudios);
         rv.setLayoutManager(new LinearLayoutManager(this));

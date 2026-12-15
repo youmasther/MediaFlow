@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.view.View;
-import android.widget.ImageButton;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -19,12 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class BaseTabActivity extends AppCompatActivity {
-
-    protected boolean isMiniPlaying = true;
-    protected String lastAudioUri = null;
-    protected String lastAudioTitle = "Midnight echoes";
-    protected String lastAudioSubtitle = "Aether";
-    protected int lastAudioDurationMs = 272_000;
 
     private final ActivityResultLauncher<String[]> mediaPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -46,12 +39,6 @@ public abstract class BaseTabActivity extends AppCompatActivity {
                     refreshMediaList();
                 }
             });
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        refreshMiniPlayerUi();
-    }
 
     protected void requestMediaPermissionsAndLoad() {
         String[] permissions;
@@ -85,6 +72,33 @@ public abstract class BaseTabActivity extends AppCompatActivity {
 
     protected void onMediaPermissionGranted() {
         refreshMediaList();
+    }
+
+    protected void onSearchClicked() {
+        Toast.makeText(this, "Recherche rapide", Toast.LENGTH_SHORT).show();
+    }
+
+    protected void showSearchDialog(String hint, java.util.function.Consumer<String> onQueryChanged) {
+        android.widget.EditText input = new android.widget.EditText(this);
+        input.setHint(hint);
+        input.setSingleLine(true);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        input.setPadding(pad, pad, pad, pad);
+
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Rechercher")
+                .setView(input)
+                .setPositiveButton("Filtrer", (dialog, which) -> {
+                    if (onQueryChanged != null) {
+                        onQueryChanged.accept(input.getText().toString().trim());
+                    }
+                })
+                .setNegativeButton("Réinitialiser", (dialog, which) -> {
+                    if (onQueryChanged != null) {
+                        onQueryChanged.accept("");
+                    }
+                })
+                .show();
     }
 
     protected void setupTopNavigation(int activeTabIndex) {
@@ -161,72 +175,8 @@ public abstract class BaseTabActivity extends AppCompatActivity {
         finish();
     }
 
-    protected void setupMiniPlayer() {
-        View miniContainer = findViewById(R.id.miniPlayerContainer);
-        ImageButton btnPlayPause = findViewById(R.id.btnMiniPlayPause);
-        ImageButton btnClose = findViewById(R.id.btnMiniClose);
-
-        if (miniContainer == null) {
-            return;
-        }
-
-        refreshMiniPlayerUi();
-
-        miniContainer.setOnClickListener(v -> {
-            Intent intent = new Intent(this, AudioPlayerActivity.class);
-            intent.putExtra("uri", lastAudioUri);
-            intent.putExtra("title", lastAudioTitle);
-            intent.putExtra("subtitle", lastAudioSubtitle);
-            intent.putExtra("durationMs", lastAudioDurationMs);
-            startActivity(intent);
-        });
-
-        if (btnPlayPause != null) {
-            btnPlayPause.setOnClickListener(v -> {
-                isMiniPlaying = !isMiniPlaying;
-                btnPlayPause.setImageResource(isMiniPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
-                refreshMiniPlayerUi();
-            });
-        }
-
-        if (btnClose != null) {
-            btnClose.setOnClickListener(v -> miniContainer.setVisibility(View.GONE));
-        }
-    }
-
-    protected void updateMiniPlayerInfo(String title, String subtitle, String uri, int durationMs) {
-        lastAudioTitle = title != null ? title : "Midnight echoes";
-        lastAudioSubtitle = subtitle != null ? subtitle : "Aether";
-        lastAudioUri = uri;
-        lastAudioDurationMs = durationMs > 0 ? durationMs : 272_000;
-        refreshMiniPlayerUi();
-    }
-
-    protected void refreshMiniPlayerUi() {
-        View miniContainer = findViewById(R.id.miniPlayerContainer);
-        ImageButton btnPlayPause = findViewById(R.id.btnMiniPlayPause);
-        TextView tvTitle = findViewById(R.id.tvMiniTitle);
-        TextView tvSubtitle = findViewById(R.id.tvMiniSubtitle);
-
-        if (miniContainer != null && tvTitle != null && tvSubtitle != null) {
-            tvTitle.setText(lastAudioTitle);
-            tvSubtitle.setText(lastAudioSubtitle + (isMiniPlaying ? " · Lecture en cours" : " · En pause"));
-        }
-        if (btnPlayPause != null) {
-            btnPlayPause.setImageResource(isMiniPlaying ? R.drawable.ic_pause : R.drawable.ic_play);
-        }
-    }
-
     protected void openPlayerForMedia(MediaItem item) {
         if (item == null) return;
-        if (item.getType() == MediaItem.TYPE_AUDIO) {
-            updateMiniPlayerInfo(
-                    item.getTitle(),
-                    item.getSubtitle(),
-                    item.getUri() != null ? item.getUri().toString() : null,
-                    item.getDurationMs()
-            );
-        }
         Intent intent = new Intent(
                 this,
                 item.getType() == MediaItem.TYPE_VIDEO ? VideoPlayerActivity.class : AudioPlayerActivity.class
@@ -243,15 +193,6 @@ public abstract class BaseTabActivity extends AppCompatActivity {
             return;
         }
         MediaItem current = playlist.get(startIndex);
-
-        if (current.getType() == MediaItem.TYPE_AUDIO) {
-            updateMiniPlayerInfo(
-                    current.getTitle(),
-                    current.getSubtitle(),
-                    current.getUri() != null ? current.getUri().toString() : null,
-                    current.getDurationMs()
-            );
-        }
 
         ArrayList<String> uris = new ArrayList<>();
         ArrayList<String> titles = new ArrayList<>();
@@ -278,7 +219,7 @@ public abstract class BaseTabActivity extends AppCompatActivity {
         intent.putExtra("uri", current.getUri() != null ? current.getUri().toString() : null);
         intent.putExtra("title", current.getTitle());
         intent.putExtra("subtitle", current.getSubtitle());
-        intent.putExtra("durationMs", current.getDurationSeconds());
+        intent.putExtra("durationMs", current.getDurationMs());
         startActivity(intent);
     }
 
@@ -302,32 +243,5 @@ public abstract class BaseTabActivity extends AppCompatActivity {
             return false;
         });
         popup.show();
-    }
-
-    protected void onSearchClicked() {
-        Toast.makeText(this, "Recherche rapide", Toast.LENGTH_SHORT).show();
-    }
-
-    protected void showSearchDialog(String hint, java.util.function.Consumer<String> onQueryChanged) {
-        android.widget.EditText input = new android.widget.EditText(this);
-        input.setHint(hint);
-        input.setSingleLine(true);
-        int pad = (int) (16 * getResources().getDisplayMetrics().density);
-        input.setPadding(pad, pad, pad, pad);
-
-        new androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Rechercher")
-                .setView(input)
-                .setPositiveButton("Filtrer", (dialog, which) -> {
-                    if (onQueryChanged != null) {
-                        onQueryChanged.accept(input.getText().toString().trim());
-                    }
-                })
-                .setNegativeButton("Réinitialiser", (dialog, which) -> {
-                    if (onQueryChanged != null) {
-                        onQueryChanged.accept("");
-                    }
-                })
-                .show();
     }
 }

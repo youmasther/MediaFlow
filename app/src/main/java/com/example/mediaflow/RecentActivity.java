@@ -30,7 +30,7 @@ public class RecentActivity extends BaseTabActivity {
         });
 
         setupTopNavigation(0);
-        setupMiniPlayer();
+        //setupMiniPlayer();
 
         RecyclerView rv = findViewById(R.id.rvRecents);
         rv.setLayoutManager(new LinearLayoutManager(this));
