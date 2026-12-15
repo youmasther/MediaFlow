@@ -15,7 +15,10 @@ import java.util.List;
 
 public class VideoActivity extends BaseTabActivity {
 
+    private final List<MediaItem> allVideos = new ArrayList<>();
     private final List<MediaItem> videoList = new ArrayList<>();
+    private String currentQuery = "";
+    private int sortMode = 0;
     private MediaAdapter adapter;
 
     @Override
@@ -38,7 +41,12 @@ public class VideoActivity extends BaseTabActivity {
         adapter = new MediaAdapter(videoList, MediaAdapter.MODE_VIDEO_GRID, new MediaAdapter.OnMediaInteractionListener() {
             @Override
             public void onMediaClick(MediaItem item) {
-                openPlayerForMedia(item);
+                int index = videoList.indexOf(item);
+                if (index >= 0) {
+                    openPlayerWithPlaylist(videoList, index);
+                } else {
+                    openPlayerForMedia(item);
+                }
             }
 
             @Override
@@ -56,6 +64,45 @@ public class VideoActivity extends BaseTabActivity {
         List<MediaItem> loaded = MediaStoreHelper.loadVideos(this);
         videoList.clear();
         videoList.addAll(loaded);
+        adapter.notifyDataSetChanged();
+    }
+
+    @Override
+    protected void onSearchClicked() {
+        showSearchDialog("Titre ou description...", query -> {
+            currentQuery = query;
+            applyFilter();
+        });
+    }
+
+    @Override
+    protected void refreshMediaList() {
+        List<MediaItem> loaded = MediaStoreHelper.loadVideos(this);
+        if (loaded.isEmpty()) {
+            loaded = MockMediaRepository.getVideoItems();
+        }
+        allVideos.clear();
+        allVideos.addAll(loaded);
+        applyFilter();
+    }
+
+    private void applyFilter() {
+        String q = currentQuery.toLowerCase(java.util.Locale.getDefault());
+        List<MediaItem> filtered = new ArrayList<>();
+
+        for (MediaItem item : allVideos) {
+            boolean matchesTitle = item.getTitle() != null
+                    && item.getTitle().toLowerCase(java.util.Locale.getDefault()).contains(q);
+            boolean matchesSub = item.getSubtitle() != null
+                    && item.getSubtitle().toLowerCase(java.util.Locale.getDefault()).contains(q);
+
+            if (q.isEmpty() || matchesTitle || matchesSub) {
+                filtered.add(item);
+            }
+        }
+
+        videoList.clear();
+        videoList.addAll(filtered);
         adapter.notifyDataSetChanged();
     }
 }

@@ -6,7 +6,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg_primary">
 
-    <!-- Fond vidéo simulé -->
+    <!-- Fond vidéo simulé (utilisé quand aucune vidéo n'est chargée) -->
     <ImageView
         android:id="@+id/ivVideoBackdrop"
         android:layout_width="0dp"
@@ -18,8 +18,19 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Lecteur vidéo réel -->
+    <VideoView
+        android:id="@+id/videoViewPlayer"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <!-- Dégradé sombre pour lisibilité -->
     <View
+        android:id="@+id/videoScrim"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:background="#660D131F"
@@ -45,6 +56,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Retour"
             android:src="@drawable/ic_back"
             app:tint="@color/white" />
 
@@ -59,6 +71,8 @@
                 android:id="@+id/tvVideoFileName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="Dolomites — escapade.mp4"
                 android:textColor="@color/white"
                 android:textSize="16sp"
@@ -68,6 +82,8 @@
                 android:id="@+id/tvVideoSpecs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
                 android:text="4K · 24 i/s"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
@@ -78,6 +94,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Options"
             android:src="@drawable/ic_more_vert"
             app:tint="@color/white" />
     </LinearLayout>
@@ -105,6 +122,7 @@
         android:layout_width="74dp"
         android:layout_height="74dp"
         android:background="@drawable/bg_circle_dark"
+        android:contentDescription="Lecture ou pause"
         android:padding="20dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_pause"
@@ -129,6 +147,8 @@
             android:id="@+id/tvVideoMainTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="Les Dolomites"
             android:textColor="@color/white"
             android:textSize="26sp"
@@ -139,6 +159,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="Un instant, loin de tout."
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
@@ -189,6 +211,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Reculer de 10 secondes"
                 android:src="@drawable/ic_replay_10"
                 app:tint="@color/white" />
 
@@ -198,6 +221,7 @@
                 android:layout_height="54dp"
                 android:layout_marginHorizontal="48dp"
                 android:background="@drawable/bg_circle_dark"
+                android:contentDescription="Stop"
                 android:padding="15dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_stop"
@@ -208,6 +232,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Avancer de 10 secondes"
                 android:src="@drawable/ic_forward_10"
                 app:tint="@color/white" />
         </LinearLayout>
@@ -226,6 +251,8 @@
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_control_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="12dp">
@@ -234,6 +261,7 @@
                     android:id="@+id/ivVideoRepeat"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
+                    android:contentDescription="Répéter"
                     android:src="@drawable/ic_repeat"
                     app:tint="@color/accent_blue_light" />
 
@@ -269,6 +297,8 @@
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_control_card"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:padding="12dp">
@@ -277,6 +307,7 @@
                     android:id="@+id/ivVideoScreenOn"
                     android:layout_width="22dp"
                     android:layout_height="22dp"
+                    android:contentDescription="Écran allumé"
                     android:src="@drawable/ic_screen_on"
                     app:tint="@color/text_secondary" />
 

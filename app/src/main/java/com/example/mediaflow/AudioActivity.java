@@ -38,7 +38,12 @@ public class AudioActivity extends BaseTabActivity {
         adapter = new MediaAdapter(audioList, MediaAdapter.MODE_AUDIO_LIST, new MediaAdapter.OnMediaInteractionListener() {
             @Override
             public void onMediaClick(MediaItem item) {
-                openPlayerForMedia(item);
+                int index = audioList.indexOf(item);
+                if (index >= 0) {
+                    openPlayerWithPlaylist(audioList, index);
+                } else {
+                    openPlayerForMedia(item);
+                }
             }
 
             @Override
@@ -52,8 +57,11 @@ public class AudioActivity extends BaseTabActivity {
     }
 
     @Override
-    protected void onMediaPermissionGranted() {
+    protected void refreshMediaList() {
         List<MediaItem> loaded = MediaStoreHelper.loadAudios(this);
+        if (loaded.isEmpty()) {
+            loaded = MockMediaRepository.getAudioItems();
+        }
         audioList.clear();
         audioList.addAll(loaded);
         adapter.notifyDataSetChanged();

@@ -52,8 +52,11 @@ public class RecentActivity extends BaseTabActivity {
     }
 
     @Override
-    protected void onMediaPermissionGranted() {
+    protected void refreshMediaList() {
         List<MediaItem> loaded = MediaStoreHelper.loadRecents(this);
+        if (loaded.isEmpty()) {
+            loaded = MockMediaRepository.getRecentItems();
+        }
         mediaList.clear();
         mediaList.addAll(loaded);
         adapter.notifyDataSetChanged();
