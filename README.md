@@ -15,7 +15,7 @@ Lecteur multimédia Android léger et épuré développé en **Java** et **XML**
 * **Lecteur vidéo (`VideoPlayerActivity`) :**
     * Lecture vidéo via `VideoView` avec badge de statut (`EN LECTURE`, `EN PAUSE`, `ARRÊTÉ`, `TERMINÉ`), `SeekBar`, contrôles `Play/Pause`, `Stop`, `-10s` / `+10s`, répétition et maintien de l'écran allumé.
     * Support de la playlist (enchaînement automatique vers la vidéo suivante) et sauvegarde d'état (`onSaveInstanceState`).
-* **Recherche et tri :** Filtrage par titre ou sous-titre/artiste (`showSearchDialog` + `MediaFilterHelper`) et tri (`SORT_DEFAULT`, `SORT_TITLE_ASC`, `SORT_DURATION_DESC`).
+* **Recherche:** Filtrage par titre ou sous-titre/artiste (`showSearchDialog` + `MediaFilterHelper`).
 
 ---
 
