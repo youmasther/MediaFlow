@@ -12,10 +12,15 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class AudioActivity extends BaseTabActivity {
 
+    private final List<MediaItem> allAudio = new ArrayList<>();
     private final List<MediaItem> audioList = new ArrayList<>();
+
+    private String currentQuery = "";
+    private int sortMode = 0;
     private MediaAdapter adapter;
 
     @Override
@@ -57,13 +62,41 @@ public class AudioActivity extends BaseTabActivity {
     }
 
     @Override
+    protected void onSearchClicked() {
+        showSearchDialog("Titre ou artiste...", query -> {
+            currentQuery = query;
+            applyFilter();
+        });
+    }
+
+    @Override
     protected void refreshMediaList() {
         List<MediaItem> loaded = MediaStoreHelper.loadAudios(this);
         if (loaded.isEmpty()) {
             loaded = MockMediaRepository.getAudioItems();
         }
+        allAudio.clear();
+        allAudio.addAll(loaded);
+        applyFilter();
+    }
+
+    private void applyFilter() {
+        String q = currentQuery.toLowerCase(Locale.getDefault());
+        List<MediaItem> filtered = new ArrayList<>();
+
+        for (MediaItem item : allAudio) {
+            boolean matchesTitle = item.getTitle() != null
+                    && item.getTitle().toLowerCase(Locale.getDefault()).contains(q);
+            boolean matchesSub = item.getSubtitle() != null
+                    && item.getSubtitle().toLowerCase(Locale.getDefault()).contains(q);
+
+            if (q.isEmpty() || matchesTitle || matchesSub) {
+                filtered.add(item);
+            }
+        }
+
         audioList.clear();
-        audioList.addAll(loaded);
+        audioList.addAll(filtered);
         adapter.notifyDataSetChanged();
     }
 }
